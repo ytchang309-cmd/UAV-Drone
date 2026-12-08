@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遙控無人機專業操作證模擬試題（試卷5）</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e8f1fa;
+      --accent: #0284c7;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #15803d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    header h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-submit:hover { background: #09355c; }
+    .btn-filter {
+      background: #fff;
+      color: var(--wrong-text);
+      border: 1px solid var(--wrong-border);
+      display: none;
+    }
+    .btn-filter:hover { background: var(--wrong-bg); }
+    .btn-filter.active {
+      background: var(--wrong-text);
+      color: #fff;
+    }
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
+    .container {
+      max-width: 900px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+    }
+    .result-panel {
+      display: none;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+    .score-box {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .pass-tag {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .pass-yes { background: var(--correct-bg); color: var(--correct-text); }
+    .pass-no { background: var(--wrong-bg); color: var(--wrong-text); }
+    .cat-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .cat-stat-item {
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .question-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      transition: border-color 0.2s;
+    }
+    .question-card.card-correct {
+      border-left: 6px solid var(--correct-border);
+    }
+    .question-card.card-wrong {
+      border-left: 6px solid var(--wrong-border);
+      background-color: #fffafa;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .q-cat {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #e0f2fe;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+    .q-status {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .q-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      color: #0f172a;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .opt-label:hover {
+      background: #f8fafc;
+      border-color: var(--accent);
+    }
+    .opt-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--primary);
+      transform: scale(1.15);
+      cursor: pointer;
+    }
+    .opt-label.opt-correct {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+    .opt-label.opt-wrong {
+      background: var(--wrong-bg) !important;
+      border-color: var(--wrong-border) !important;
+      color: var(--wrong-text);
+      text-decoration: line-through;
+    }
+    .ans-feedback {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .ans-feedback.fb-correct {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+    }
+    .ans-feedback.fb-wrong {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+    }
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.3rem; }
+      .question-card { padding: 16px; }
+      .sticky-bar { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>遙控無人機專業操作證模擬試題（試卷5）</h1>
+    <p>民航通告：遙控無人機學科測驗規範(試行)｜40題全真模擬（含自動計分與錯題解析）</p>
+  </header>
+
+  <div class="sticky-bar">
+    <div class="status-group">
+      <span>作答進度：<span id="progress-text" class="badge">0 / 40 題</span></span>
+      <span id="timer-text" class="badge">計時：00:00</span>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-filter" id="btn-filter" onclick="toggleWrongOnly()">僅顯示錯題</button>
+      <button type="button" class="btn-submit" id="btn-submit" onclick="gradeExam()">交卷並自動計分</button>
+      <button type="button" class="btn-reset" onclick="resetExam()">重新測驗</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="result-panel" id="result-panel">
+      <div class="result-header">
+        <div>
+          <div style="font-size:0.9rem;color:var(--muted);">測驗成績（及格標準：80分 / 答對32題）</div>
+          <div class="score-box" id="score-display">0 分</div>
+        </div>
+        <div id="pass-badge" class="pass-tag"></div>
+      </div>
+      <div class="cat-stats" id="cat-stats"></div>
+    </div>
+
+    <div id="quiz-container"></div>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "cat": "氣象", "q": "若遙控無人機操作人未能注意大氣壓力實際值與標準值間之差距並適時修正，可能無法精確掌握何項資訊？", "opts": ["(A) 實際高度。", "(B) 實際航向。", "(C) 實際滾轉角。", "(D) 實際引擎轉速。"], "ans": 0}, {"id": 2, "cat": "氣象", "q": "遙控無人機飛航活動期間，可能於任何高度遭遇不同風切狀況，其中以哪一項對其操控性影響最大？", "opts": ["(A) 超高空風切。", "(B) 高空風切。", "(C) 向量風切。", "(D) 低空風切。"], "ans": 3}, {"id": 3, "cat": "氣象", "q": "冷空氣因流經溫暖水面之蒸發作用使其中水氣增加，因而凝結成下列哪種霧的型態？", "opts": ["(A) 蒸氣霧。", "(B) 輻射霧。", "(C) 山坡霧。", "(D) 鋒面霧。"], "ans": 0}, {"id": 4, "cat": "氣象", "q": "遙控無人機操作人可透過飛航服務總臺所建置之航空氣象服務網(AOAWS)取得下列哪項資料？", "opts": ["(A) 國內外主要機場之即時觀測資料。", "(B) 國內機場6小時天氣預報資料。", "(C) 太平洋地區衛星雲圖。", "(D) 高空風溫圖。"], "ans": 0}, {"id": 5, "cat": "氣象", "q": "大氣穩定度與下列何項因子有直接關係？", "opts": ["(A) 空氣流動方向。", "(B) 空氣中懸浮微粒大小。", "(C) 水氣飽和程度。", "(D) 空氣乾燥程度。"], "ans": 0}, {"id": 6, "cat": "氣象", "q": "有關平流霧之特點，下列何者為非？", "opts": ["(A) 日出後消散快速。", "(B) 相對濕度較高。", "(C) 不容易消散。", "(D) 可能發生於沿海區域。"], "ans": 0}, {"id": 7, "cat": "氣象", "q": "下列哪一種情況能有助於平流霧之消散？", "opts": ["(A) 風速變小。", "(B) 風向轉變。", "(C) 溫度升高。", "(D) 濕度增高。"], "ans": 1}, {"id": 8, "cat": "氣象", "q": "有關輻射霧之特點，下列何者為非？", "opts": ["(A) 日出後漸漸消散。", "(B) 大都發生於冬季。", "(C) 相較於平流霧比較不容易消散。", "(D) 通常地面風速微弱、空氣穩定。"], "ans": 2}, {"id": 9, "cat": "氣象", "q": "於大陸型氣候區域執行深秋早晨之飛行任務前，務必進行下列哪個程序以確保安全？", "opts": ["(A) 暖身程序。", "(B) 點名程序。", "(C) 除霜程序。", "(D) 冥想程序。"], "ans": 2}, {"id": 10, "cat": "氣象", "q": "蒸氣霧常出現於下列哪個季節？", "opts": ["(A) 春夏季節。", "(B) 夏末季節。", "(C) 秋冬季節。", "(D) 春末季節。"], "ans": 2}, {"id": 11, "cat": "氣象", "q": "雲有下列哪幾種型態？", "opts": ["(A) 積狀雲。", "(B) 層狀雲。", "(C) 卷狀雲。", "(D) 以上皆是。"], "ans": 3}, {"id": 12, "cat": "氣象", "q": "雲的型態依據雲所在的高度可以分成下列哪幾種？", "opts": ["(A) 高雲族。", "(B) 中雲族。", "(C) 低雲族。", "(D) 以上皆是。"], "ans": 3}, {"id": 13, "cat": "氣象", "q": "高雲族高度大約在6,000公尺以上，主要有下列哪幾種？", "opts": ["(A) 卷雲。", "(B) 卷層雲。", "(C) 卷積雲。", "(D) 以上皆是。"], "ans": 3}, {"id": 14, "cat": "氣象", "q": "中雲族高度大約在2,000~6,000公尺，主要有下列哪幾種？", "opts": ["(A) 高積雲。", "(B) 高層雲。", "(C) 雨層雲。", "(D) 以上皆是。"], "ans": 3}, {"id": 15, "cat": "氣象", "q": "低雲族高度位於2,000公尺以下，包含下列哪幾種？", "opts": ["(A) 積雲。", "(B) 層雲。", "(C) 層積雲。", "(D) 以上皆是。"], "ans": 3}, {"id": 16, "cat": "氣象", "q": "航空氣象觀測員將天空劃分成8等份，若觀測到1/8至2/8的天空被雲層遮蓋，該雲量類別稱為下列何者？", "opts": ["(A) 稀雲。", "(B) 疏雲。", "(C) 裂雲。", "(D) 密雲。"], "ans": 0}, {"id": 17, "cat": "氣象", "q": "遙控無人機飛越可見水氣(如雨或雲)時，需注意哪個部位可能發生積冰現象？", "opts": ["(A) 機翼翼面。", "(B) 尾翼翼面。", "(C) 感測器。", "(D) 以上皆是。"], "ans": 3}, {"id": 18, "cat": "氣象", "q": "航空氣象裡的預報資料項目中，針對機場的天氣預報原則上在下列哪個時間間隔編報「終端機場天氣預報(TAF)」？", "opts": ["(A) 每24小時。", "(B) 每12小時。", "(C) 每6小時。", "(D) 每2小時。"], "ans": 2}, {"id": 19, "cat": "氣象", "q": "遙控無人機飛行時，於下列哪種情形可能發生積冰現象？", "opts": ["(A) 機體周遭氣溫為攝氏零度。", "(B) 機體周遭氣溫為攝氏零度以下。", "(C) 有可見水氣。", "(D) 以上皆是。"], "ans": 3}, {"id": 20, "cat": "氣象", "q": "當遙控無人機飛越結冰區域時，可能發生下列哪種狀況？", "opts": ["(A) 影響或誤判遙控無人機飛行性能表現。", "(B) 提升遙控無人機飛行性能表現。", "(C) 遙控無人機飛行性能表現可能變好或變壞。", "(D) 不太可能發生任何狀況。"], "ans": 0}, {"id": 21, "cat": "氣象", "q": "雷雨的發展循環不包含下列何者？", "opts": ["(A) 發展期。", "(B) 成熟期。", "(C) 重疊期。", "(D) 消散期。"], "ans": 2}, {"id": 22, "cat": "氣象", "q": "航空例行天氣報告中，雲層之雲底高度單位為下列哪一個？", "opts": ["(A) 公尺。", "(B) 公里。", "(C) 呎。", "(D) 浬。"], "ans": 2}, {"id": 23, "cat": "氣象", "q": "終端機場天氣觀測報中，盛行天氣現象包括下列哪個項目？", "opts": ["(A) 風向風速。", "(B) 能見度。", "(C) 天氣狀況及雲組。", "(D) 以上皆是。"], "ans": 3}, {"id": 24, "cat": "基礎飛行原理", "q": "透過三個以上垂直旋翼間協調來控制姿態，同樣不需跑道，可垂直起降、空中懸停等的遙控無人機，是下列哪種遙控無人機？", "opts": ["(A) 無人多旋翼機。", "(B) 無人直昇機。", "(C) 無人飛機。", "(D) 以上皆是。"], "ans": 0}, {"id": 25, "cat": "基礎飛行原理", "q": "無人飛機於頂風飛行時，地面速度就會有下列哪種變化？", "opts": ["(A) 變快。", "(B) 不變。", "(C) 變慢。", "(D) 以上皆非。"], "ans": 2}, {"id": 26, "cat": "基礎飛行原理", "q": "飛機高度保持時，垂直軸(Z軸)方向升力與重力大小相同方向相反，所以有下列哪種情況？", "opts": ["(A) 橫軸(Y軸)方向合力為零，飛機無偏航的姿態。", "(B) 垂直軸(Z軸)方向合力為零，飛機無升降起伏。", "(C) 縱軸(X軸)方向合力為零，飛機速度不變。", "(D) 以上皆是。"], "ans": 1}, {"id": 27, "cat": "基礎飛行原理", "q": "柏努利定律說明流體在一個管道中流動時，有下列哪種現象？", "opts": ["(A) 流速大的地方壓力大，流速小的地方壓力小。", "(B) 流速大的地方壓力大，流速小的地方壓力也大。", "(C) 流速大的地方壓力小，流速小的地方壓力大。", "(D) 流速大的地方壓力小，流速小的地方壓力也小。"], "ans": 2}, {"id": 28, "cat": "基礎飛行原理", "q": "垂直於相對氣流方向的壓力差之總和就是下列哪種外力？", "opts": ["(A) 槳葉本身的攻角設計。", "(B) 空氣的阻力。", "(C) 機翼的升力。", "(D) 地心引力。"], "ans": 2}, {"id": 29, "cat": "基礎飛行原理", "q": "飛機螺旋槳在原廠設計時，為了設計出高效率的槳葉角度，係依據發動機及飛機的下列哪些特性做為基礎？", "opts": ["(A) 銷量和價格。", "(B) 耗油量和扭力。", "(C) 壓縮比和衝程。", "(D) 轉速和空速。"], "ans": 3}, {"id": 30, "cat": "基礎飛行原理", "q": "由前後壓力差形成的阻力叫下列哪種阻力？", "opts": ["(A) 摩擦阻力。", "(B) 形狀阻力。", "(C) 誘導阻力。", "(D) 干擾阻力。"], "ans": 1}, {"id": 31, "cat": "基礎飛行原理", "q": "人在逆風中行走，會感到阻力的作用，這就是下列哪種阻力？", "opts": ["(A) 摩擦阻力。", "(B) 誘導阻力。", "(C) 形狀阻力。", "(D) 干擾阻力。"], "ans": 2}, {"id": 32, "cat": "基礎飛行原理", "q": "空氣密度大，相對氣流速度快，升力和阻力會有下列哪種變化？", "opts": ["(A) 升力越大、阻力越小。", "(B) 升力越小、阻力越大。", "(C) 升力和阻力越大。", "(D) 升力和阻力越小。"], "ans": 2}, {"id": 33, "cat": "基礎飛行原理", "q": "娛樂/運動級航空模型或小型無人機的動力裝置，一般使用下列哪種發動機？", "opts": ["(A) 渦輪發動機。", "(B) 無刷電動馬達。", "(C) 渦輪風扇或渦輪螺旋槳發動機。", "(D) 往復式(活塞)發動機。"], "ans": 1}, {"id": 34, "cat": "基礎飛行原理", "q": "流體的連續性說明在同一時間內，流進任一切面和從另一切面流出的下列哪個項目是相等的？", "opts": ["(A) 流體溫度。", "(B) 流體壓力。", "(C) 流體質量。", "(D) 流體速度。"], "ans": 2}, {"id": 35, "cat": "基礎飛行原理", "q": "若螺旋槳整片槳葉的攻角都一樣，將使得槳葉的效率有下列哪種變化？", "opts": ["(A) 變得很好。", "(B) 保持不變。", "(C) 變得很差。", "(D) 機時好時差。"], "ans": 2}, {"id": 36, "cat": "基礎飛行原理", "q": "無人直昇機為了抵銷扭力，在設計上使用尾旋翼在機尾產生一個向右的力，稱為下列哪種力？", "opts": ["(A) 尾旋翼升力。", "(B) 尾旋翼阻力。", "(C) 尾旋翼推力。", "(D) 尾旋翼壓力。"], "ans": 2}, {"id": 37, "cat": "基礎飛行原理", "q": "無人直昇機「從懸停到正常起飛」，係指有順序的轉換到向前飛行，執行時應安全且迅速的採取下列哪種動作？", "opts": ["(A) 改變航向。", "(B) 增加地面速度。", "(C) 增加高度。", "(D) 增加主旋翼轉速。"], "ans": 2}, {"id": 38, "cat": "基礎飛行原理", "q": "無人多旋翼機可以直接採用下列哪種螺旋槳？", "opts": ["(A) 定距槳。", "(B) 變距槳。", "(C) 恆速槳。", "(D) 以上皆非。"], "ans": 0}, {"id": 39, "cat": "基礎飛行原理", "q": "在空氣動力學裡，負載係數定義為下列哪個比值？", "opts": ["(A) 升力與重力之比值。", "(B) 阻力與重力之比值。", "(C) 推力與重力之比值。", "(D) 升力與阻力之比值。"], "ans": 0}, {"id": 40, "cat": "基礎飛行原理", "q": "無人飛機重量增加可能造成下列哪種結果？", "opts": ["(A) 降低失速速度。", "(B) 提高失速速度。", "(C) 失速速度不變。", "(D) 以上皆非。"], "ans": 1}];
+    let isSubmitted = false;
+    let showWrongOnly = false;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      secondsElapsed = 0;
+      timerInterval = setInterval(() => {
+        if (!isSubmitted) {
+          secondsElapsed++;
+          const m = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+          const s = String(secondsElapsed % 60).padStart(2, '0');
+          document.getElementById('timer-text').textContent = `計時：${m}:${s}`;
+        }
+      }, 1000);
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      QUESTIONS.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `card-${item.id}`;
+
+        let optsHtml = '';
+        item.opts.forEach((optText, optIdx) => {
+          optsHtml += `
+            <label class="opt-label" id="lbl-${item.id}-${optIdx}">
+              <input type="radio" name="q_${item.id}" value="${optIdx}" onchange="updateProgress()" />
+              <span>${optText}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="q-meta">
+            <span class="q-cat">${item.cat}</span>
+            <span class="q-status" id="status-${item.id}"></span>
+          </div>
+          <div class="q-title">${item.id}. ${item.q}</div>
+          <div class="options">${optsHtml}</div>
+          <div class="ans-feedback" id="fb-${item.id}"></div>
+        `;
+        container.appendChild(card);
+      });
+      updateProgress();
+      startTimer();
+    }
+
+    function updateProgress() {
+      let answered = 0;
+      QUESTIONS.forEach(item => {
+        const checked = document.querySelector(`input[name="q_${item.id}"]:checked`);
+        if (checked) answered++;
+      });
+      document.getElementById('progress-text').textContent = `${answered} / ${QUESTIONS.length} 題`;
+    }
+
+    function gradeExam() {
+      if (isSubmitted) return;
+      let unanswered = [];
+      QUESTIONS.forEach(item => {
+        const checked = document.querySelector(`input[name="q_${item.id}"]:checked`);
+        if (!checked) unanswered.push(item.id);
+      });
+
+      if (unanswered.length > 0) {
+        const confirmSubmit = confirm(`您還有 ${unanswered.length} 題尚未作答（第 ${unanswered.slice(0, 8).join(', ')}${unanswered.length > 8 ? '...' : ''} 題），確定要直接交卷嗎？`);
+        if (!confirmSubmit) return;
+      }
+
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      let correctCount = 0;
+      const catSummary = {};
+      const letters = ['(A)', '(B)', '(C)', '(D)'];
+
+      QUESTIONS.forEach(item => {
+        if (!catSummary[item.cat]) catSummary[item.cat] = { total: 0, correct: 0 };
+        catSummary[item.cat].total++;
+
+        const selected = document.querySelector(`input[name="q_${item.id}"]:checked`);
+        const userVal = selected ? parseInt(selected.value, 10) : -1;
+        const isCorrect = (userVal === item.ans);
+
+        const card = document.getElementById(`card-${item.id}`);
+        const statusEl = document.getElementById(`status-${item.id}`);
+        const fbEl = document.getElementById(`fb-${item.id}`);
+
+        // Disable radios
+        document.querySelectorAll(`input[name="q_${item.id}"]`).forEach(r => r.disabled = true);
+
+        // Highlight correct option
+        const correctLbl = document.getElementById(`lbl-${item.id}-${item.ans}`);
+        if (correctLbl) correctLbl.classList.add('opt-correct');
+
+        if (isCorrect) {
+          correctCount++;
+          catSummary[item.cat].correct++;
+          card.classList.add('card-correct');
+          statusEl.textContent = '✔ 答對';
+          statusEl.style.color = 'var(--correct-text)';
+          fbEl.className = 'ans-feedback fb-correct';
+          fbEl.textContent = `✔ 正確答案：${letters[item.ans]}`;
+        } else {
+          card.classList.add('card-wrong');
+          statusEl.textContent = userVal === -1 ? '✘ 未作答' : '✘ 答錯';
+          statusEl.style.color = 'var(--wrong-text)';
+          if (userVal !== -1) {
+            const wrongLbl = document.getElementById(`lbl-${item.id}-${userVal}`);
+            if (wrongLbl) wrongLbl.classList.add('opt-wrong');
+          }
+          fbEl.className = 'ans-feedback fb-wrong';
+          fbEl.textContent = `✘ ${userVal === -1 ? '未作答' : '您的答案：' + letters[userVal]} ｜ 正確解答：${item.opts[item.ans]}`;
+        }
+        fbEl.style.display = 'block';
+      });
+
+      const score = Math.round((correctCount / QUESTIONS.length) * 1000) / 10;
+      document.getElementById('score-display').textContent = `${score} 分（答對 ${correctCount} / ${QUESTIONS.length} 題）`;
+      const passBadge = document.getElementById('pass-badge');
+      if (score >= 80) {
+        passBadge.textContent = '🎉 恭喜及格（≥ 80分）';
+        passBadge.className = 'pass-tag pass-yes';
+      } else {
+        passBadge.textContent = '💪 未達及格標準（需 ≥ 80分）';
+        passBadge.className = 'pass-tag pass-no';
+      }
+
+      const catStatsEl = document.getElementById('cat-stats');
+      catStatsEl.innerHTML = '';
+      for (const [catName, stat] of Object.entries(catSummary)) {
+        const rate = Math.round((stat.correct / stat.total) * 100);
+        catStatsEl.innerHTML += `
+          <div class="cat-stat-item">
+            <div style="font-weight:700;color:var(--primary);">${catName}</div>
+            <div>答對 ${stat.correct} / ${stat.total} 題（正確率 ${rate}%）</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('result-panel').style.display = 'block';
+      document.getElementById('btn-submit').disabled = true;
+      document.getElementById('btn-submit').style.opacity = '0.5';
+      document.getElementById('btn-filter').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleWrongOnly() {
+      showWrongOnly = !showWrongOnly;
+      const btn = document.getElementById('btn-filter');
+      btn.classList.toggle('active', showWrongOnly);
+      btn.textContent = showWrongOnly ? '顯示全部試題' : '僅顯示錯題';
+
+      QUESTIONS.forEach(item => {
+        const card = document.getElementById(`card-${item.id}`);
+        if (showWrongOnly && card.classList.contains('card-correct')) {
+          card.style.display = 'none';
+        } else {
+          card.style.display = 'block';
+        }
+      });
+    }
+
+    function resetExam() {
+      if (!confirm('確定要清除目前作答紀錄並重新測驗嗎？')) return;
+      isSubmitted = false;
+      showWrongOnly = false;
+      document.getElementById('result-panel').style.display = 'none';
+      document.getElementById('btn-submit').disabled = false;
+      document.getElementById('btn-submit').style.opacity = '1';
+      const filterBtn = document.getElementById('btn-filter');
+      filterBtn.style.display = 'none';
+      filterBtn.classList.remove('active');
+      filterBtn.textContent = '僅顯示錯題';
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>

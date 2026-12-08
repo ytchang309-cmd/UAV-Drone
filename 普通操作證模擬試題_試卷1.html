@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普通操作證模擬試題（試卷1） - 遙控無人機學科模擬測驗</title>
+  <style>
+    :root { --primary: #1e3a8a; --primary-light: #eff6ff; --bg: #f8fafc; --card: #ffffff; --ok: #16a34a; --err: #dc2626; --border: #cbd5e1; }
+    * { box-sizing: border-box; }
+    body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 20px 16px 80px; line-height: 1.65; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 24px 28px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18); }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: 0.5px; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #fff; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 18px; }
+    .progress-text { font-weight: bold; color: var(--primary); font-size: 0.95rem; }
+    .filter-group { display: flex; gap: 8px; }
+    .btn-sm { padding: 6px 14px; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: #334155; cursor: pointer; font-weight: 600; }
+    .btn-sm.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .summary-box { display: none; background: #fff; border-left: 6px solid var(--primary); padding: 20px 24px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .summary-box.pass { border-left-color: var(--ok); }
+    .summary-box.fail { border-left-color: var(--err); }
+    .summary-score { font-size: 1.4rem; font-weight: bold; margin-bottom: 6px; }
+    .category-tag { display: inline-block; background: #dbeafe; color: var(--primary); font-weight: bold; padding: 5px 14px; border-radius: 999px; font-size: 0.9rem; margin: 18px 0 10px; }
+    .q-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 10px; padding: 20px 22px; margin-bottom: 14px; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .q-card.correct { border-color: var(--ok); background: #f0fdf4; }
+    .q-card.wrong { border-color: var(--err); background: #fef2f2; }
+    .q-title { font-weight: bold; margin-bottom: 12px; font-size: 1.05rem; color: #0f172a; }
+    .opt-label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; margin: 7px 0; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; background: #fff; transition: 0.15s; }
+    .opt-label:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .opt-label input[type="radio"] { margin-top: 4px; transform: scale(1.15); cursor: pointer; }
+    .opt-label.ans-correct { border: 2px solid var(--ok); background: #dcfce7; font-weight: bold; color: #14532d; }
+    .opt-label.ans-wrong { border: 2px solid var(--err); background: #fee2e2; color: #7f1d1d; }
+    .feedback { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-weight: bold; font-size: 0.95rem; }
+    .feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .actions { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); padding: 12px 20px; border-top: 1px solid var(--border); box-shadow: 0 -4px 12px rgba(0,0,0,0.06); display: flex; gap: 12px; justify-content: center; z-index: 100; }
+    button.main-btn { padding: 10px 26px; font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: 0.15s; }
+    .btn-submit { background: var(--primary); color: #fff; }
+    .btn-submit:hover { background: #1e40af; }
+    .btn-reset { background: #64748b; color: #fff; }
+    .btn-reset:hover { background: #475569; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1 id="exam-title">普通操作證模擬試題（試卷1）</h1>
+    <p id="exam-meta">民用航空局遙控無人機學科測驗模擬試題 ｜ 及格標準：80 分</p>
+  </header>
+  <div class="toolbar">
+    <div class="progress-text" id="progress-text">作答進度：0 / 0 題</div>
+    <div class="filter-group" id="filter-group" style="display:none;">
+      <button class="btn-sm active" id="btn-all" onclick="filterQuestions('all')">顯示全部題目</button>
+      <button class="btn-sm" id="btn-wrong" onclick="filterQuestions('wrong')">僅看錯題</button>
+    </div>
+  </div>
+  <div id="summary" class="summary-box"></div>
+  <div id="quiz-container"></div>
+</div>
+<div class="actions">
+  <button class="main-btn btn-submit" onclick="gradeQuiz()">交卷並檢視解答</button>
+  <button class="main-btn btn-reset" onclick="resetQuiz()">重新作答</button>
+</div>
+<script>
+const QUIZ_DATA = {"title": "普通操作證模擬試題（試卷1）", "questions": [{"no": 1, "cat": "民用航空法及相關法規", "q": "政府機關（構）、學校或法人因執行業務需於禁、限航區及航空站或飛行場四周㇐定距離範圍內從事遙控無人機飛航活動者，應申請何者會商目的事業主管機關同意後，始得為之？", "opts": ["(A) 鄉鎮區公所。", "(B) 衛福部。", "(C) 民航局。", "(D) 科技部。"], "ans": "C"}, {"no": 2, "cat": "民用航空法及相關法規", "q": "從事休閒娛樂用途之遙控無人機不得於下列哪個時間進行飛航活動？", "opts": ["(A) 日落後至日出前。", "(B) 日出後。", "(C) 正中午。", "(D) 無特別規定。"], "ans": "A"}, {"no": 3, "cat": "民用航空法及相關法規", "q": "遙控無人機所有人或操作人違反「不得逾距地面或水面高度 400 呎從事飛航活動」之規定者，民航局除廢止其操作證並得沒入遙控無人機外，另處多少新臺幣之罰鍰？", "opts": ["(A) 30 萬元以上 150 萬元以下。", "(B) 1 萬元以上 10 萬元以下。", "(C) 20 萬元以上 50 萬元以下。", "(D) 5 萬元以上 30 萬元以下。"], "ans": "A"}, {"no": 4, "cat": "民用航空法及相關法規", "q": "遙控無人機和遙控設備間為操作飛行管理目的之資料鏈接，稱之？", "opts": ["(A) 網路鏈路。", "(B) 通訊及控制信號鏈路。", "(C) 電信鏈路。", "(D) 光纖鏈路。"], "ans": "B"}, {"no": 5, "cat": "民用航空法及相關法規", "q": "遙控無人機所有人將其遙控無人機交由他人進行操作而不慎墜落傷人，應由何人負連帶賠償責任？", "opts": ["(A) 所有人及旁觀人。", "(B) 所有人及設計者。", "(C) 所有人及操作人。", "(D) 所有人及製造者。"], "ans": "C"}, {"no": 6, "cat": "民用航空法及相關法規", "q": "實體檢驗合格證或特種實體檢驗合格證之記載事項如有變更時，下列敘述何者正確？", "opts": ["(A) 製造者應於事實發生日起 15 日內申請換發。", "(B) 設計者應於事實發生日起 10 日內申請換發。", "(C) 操作人應於事實發生日起 7 日內申請換發。", "(D) 所有人應於事實發生日起 15 日內申請換發。"], "ans": "D"}, {"no": 7, "cat": "民用航空法及相關法規", "q": "申請遙控無人機專業操作證者，其術科測驗應於學科測驗通過日起多久內完成，否則應重新申請學科測驗？", "opts": ["(A) 3 個月內。", "(B) 6 個月內。", "(C) 9 個月內。", "(D) 1 年內。"], "ans": "D"}, {"no": 8, "cat": "民用航空法及相關法規", "q": "某公司無人機團隊正執行飛航任務，突接獲上層電話指示須臨時將無人機飛至前方人群密集之住宅區拍攝所需影像，並表示公司先前已獲得民航局相關安全能力審查通過，可放心飛入執行拍攝。請問該團隊應有下列何種正確認知？", "opts": ["(A) 當然是聽從上層的要求，直接飛入住宅區進行拍攝。", "(B) 活動前仍應依規定向民航局申請執行許可後，使得進行拍攝。", "(C) 只要臨時通知所在地轄區派出所後，即可進行拍攝。", "(D) 只要臨時通知所在地轄區里⾧辦公室後，即可進行拍攝。"], "ans": "B"}, {"no": 9, "cat": "民用航空法及相關法規", "q": "某大學校慶活動，預計於該校室內體育館舉行㇐場無人機競技比賽，請問有關該比賽之適法性問題，下列何者為非？", "opts": ["(A) 該比賽舉辦地點於室內，非屬民航法無人機專章規範範圍。", "(B) 該比賽舉辦地點雖於室內，仍屬民航法無人機專章規範範圍。", "(C) 操作人於比賽過程中仍須注意在場人員之安全。", "(D) 比賽過程中如因操作人操作不當而傷及他人者，操作人仍可能須負相關法律責任。"], "ans": "B"}, {"no": 10, "cat": "民用航空法及相關法規", "q": "無人機團隊因任務需要，為其所有之㇐架已取得型式檢驗合格證之無人機進行改裝行為，請問該團隊針對無人機改裝後之應有認知，下列何者正確？", "opts": ["(A) 改裝者應檢附申請書向民航局再次申請型式檢驗。", "(B) 改裝行為並不影響型式檢驗之效力，無須再進行任何檢驗。", "(C) 該團隊能擔保改裝行為不影響無人機飛航性能及安全，即不須再進行任何檢驗。", "(D) 由主管機關自由判定改裝行為是否須進行重新檢驗。"], "ans": "A"}, {"no": 11, "cat": "基礎飛行原理", "q": "遙控無人機系統之地面控制站的硬體設備，包括下列哪個項目？", "opts": ["(A) 訊號傳輸設備。", "(B) 指令傳輸設備。", "(C) 資訊接收分析設備。", "(D) 以上皆是。"], "ans": "D"}, {"no": 12, "cat": "基礎飛行原理", "q": "遙控無人機非自主（如 GPS）導航系統有下列哪個缺點？", "opts": ["(A) 操作困難。", "(B) 易受干擾。", "(C) 誤差積累增大。", "(D) 以上皆是。"], "ans": "B"}, {"no": 13, "cat": "基礎飛行原理", "q": "若無人飛機在地面上靜止，依牛頓運動定律，下列哪個特性會使得飛機保持靜止？", "opts": ["(A) 慣性。", "(B) 磁性。", "(C) 氣壓。", "(D) 空氣濕度。"], "ans": "A"}, {"no": 14, "cat": "基礎飛行原理", "q": "對於高速遙控無人機而言，除了摩擦阻力、形狀阻力、誘導阻力和干擾阻力外，還會另外產生下列哪種阻力？", "opts": ["(A) 震波阻力。", "(B) 布斯曼阻力。", "(C) 達倫伯特阻力。", "(D) 雷諾阻力。"], "ans": "A"}, {"no": 15, "cat": "基礎飛行原理", "q": "操作遙控無人飛機時，當副翼控制右下左上，機體相對於「機體中心」作下列哪種動作？", "opts": ["(A) 向上俯仰。", "(B) 右偏航。", "(C) 左滾。", "(D) 右滾。"], "ans": "C"}, {"no": 16, "cat": "氣象", "q": "航空例行天氣報告中，所觀測盛行能見度值，其編報方式及單位為何？", "opts": ["(A) 4 碼（公尺）。", "(B) 6 碼（公尺）。", "(C) 8 碼（公尺）。", "(D) 10 碼（公尺）。"], "ans": "A"}, {"no": 17, "cat": "氣象", "q": "空氣可藉由外界的作功達到下列哪種效果？", "opts": ["(A) 加工成形。", "(B) 染色。", "(C) 壓縮及膨脹。", "(D) 以上皆是。"], "ans": "C"}, {"no": 18, "cat": "氣象", "q": "㇐定量空氣於㇐定溫度下，所能容納之下列何者亦有其限度？", "opts": ["(A) PM2.5。", "(B) 微生物。", "(C) 水氣量。", "(D) 細菌。"], "ans": "C"}, {"no": 19, "cat": "緊急處置與飛行決策", "q": "疲勞可分為下列哪幾種？", "opts": ["(A) 生理性疲勞。", "(B) 心理性疲勞。", "(C) 急性與慢性疲勞。", "(D) 以上皆是。"], "ans": "D"}, {"no": 20, "cat": "緊急處置與飛行決策", "q": "無人機團隊受某媒體委託執行空拍任務，執行任務過程中委託單位要求無人機飛出核准區域以取得更好的畫面，無人機團隊其他成員認為該要求合理，應予執行，但是操作人認為該要求有安全疑慮，應予拒絕，請問操作人對此情形應有下列哪㇐項認知？", "opts": ["(A) 聽從無人機團隊領隊的指示，領隊說執行就執行，到時有問題由領隊負責。", "(B) 聽從無人機團隊大多數人的意見，到時有問題大家㇐起負責。", "(C) 無人機於飛航活動期間，操作人對無人機之處置有最後決定權。", "(D) 如果委託單位願意負責就執行該要求，否則就拒絕該要求。"], "ans": "C"}]};
+let isGraded = false;
+
+function updateProgress() {
+  const total = QUIZ_DATA.questions.length;
+  let answered = 0;
+  QUIZ_DATA.questions.forEach(item => {
+    if (document.querySelector(`input[name="q_${item.no}"]:checked`)) answered++;
+  });
+  document.getElementById("progress-text").textContent = `作答進度：${answered} / ${total} 題`;
+}
+
+function renderQuiz() {
+  isGraded = false;
+  document.getElementById("filter-group").style.display = "none";
+  document.getElementById("exam-title").textContent = QUIZ_DATA.title;
+  document.getElementById("exam-meta").textContent = `民用航空局遙控無人機學科測驗模擬試題 ｜ 共 ${QUIZ_DATA.questions.length} 題（每題 ${(100/QUIZ_DATA.questions.length).toFixed(1).replace(/\.0$/, '')} 分，及格標準 80 分）`;
+  const box = document.getElementById("quiz-container");
+  box.innerHTML = "";
+  let lastCat = "";
+  QUIZ_DATA.questions.forEach((item) => {
+    if (item.cat && item.cat !== lastCat) {
+      const tag = document.createElement("div");
+      tag.className = "category-tag";
+      tag.textContent = item.cat;
+      box.appendChild(tag);
+      lastCat = item.cat;
+    }
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = `card-${item.no}`;
+    const letters = ["A", "B", "C", "D"];
+    const optsHtml = item.opts.map((opt, idx) => {
+      const L = letters[idx];
+      return `<label class="opt-label" id="lbl-${item.no}-${L}">
+        <input type="radio" name="q_${item.no}" value="${L}" onchange="updateProgress()">
+        <span>${opt}</span>
+      </label>`;
+    }).join("");
+    card.innerHTML = `<div class="q-title">${item.no}. ${item.q}</div>${optsHtml}<div class="feedback" id="fb-${item.no}"></div>`;
+    box.appendChild(card);
+  });
+  updateProgress();
+}
+
+function gradeQuiz() {
+  let correctCount = 0;
+  let unanswered = [];
+  QUIZ_DATA.questions.forEach((item) => {
+    const selected = document.querySelector(`input[name="q_${item.no}"]:checked`);
+    if (!selected) unanswered.push(item.no);
+  });
+  if (unanswered.length > 0 && !confirm(`尚有第 ${unanswered.join(", ")} 題未作答，確定要直接交卷嗎？`)) return;
+
+  isGraded = true;
+  QUIZ_DATA.questions.forEach((item) => {
+    const card = document.getElementById(`card-${item.no}`);
+    const fb = document.getElementById(`fb-${item.no}`);
+    const selected = document.querySelector(`input[name="q_${item.no}"]:checked`);
+    const userAns = selected ? selected.value : null;
+    card.classList.remove("correct", "wrong", "hidden");
+    ["A", "B", "C", "D"].forEach(L => {
+      const lbl = document.getElementById(`lbl-${item.no}-${L}`);
+      if (lbl) lbl.classList.remove("ans-correct", "ans-wrong");
+    });
+    const correctOptText = item.opts[["A","B","C","D"].indexOf(item.ans)];
+    if (userAns === item.ans) {
+      correctCount++;
+      card.classList.add("correct");
+      document.getElementById(`lbl-${item.no}-${item.ans}`).classList.add("ans-correct");
+      fb.className = "feedback ok";
+      fb.textContent = `✓ 答對！正確答案：${correctOptText}`;
+    } else {
+      card.classList.add("wrong");
+      if (userAns) document.getElementById(`lbl-${item.no}-${userAns}`).classList.add("ans-wrong");
+      document.getElementById(`lbl-${item.no}-${item.ans}`).classList.add("ans-correct");
+      fb.className = "feedback err";
+      fb.textContent = `✗ ${userAns ? "您的作答：(" + userAns + ")" : "未作答"} ｜ 正確答案：${correctOptText}`;
+    }
+    fb.style.display = "block";
+  });
+
+  const total = QUIZ_DATA.questions.length;
+  const score = Math.round((correctCount / total) * 100);
+  const wrongCount = total - correctCount;
+  const sum = document.getElementById("summary");
+  sum.style.display = "block";
+  sum.className = `summary-box ${score >= 80 ? "pass" : "fail"}`;
+  sum.innerHTML = `<div class="summary-score">測驗得分：${score} 分（${score >= 80 ? "✅ 及格" : "❌ 未及格"}）</div>
+    <div>答對 <strong>${correctCount}</strong> 題、答錯（含未答）<strong>${wrongCount}</strong> 題（總題數 ${total} 題）。錯誤題目已標示紅色並顯示正確答案。</div>`;
+  document.getElementById("filter-group").style.display = "flex";
+  document.getElementById("btn-all").classList.add("active");
+  document.getElementById("btn-wrong").classList.remove("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function filterQuestions(mode) {
+  document.getElementById("btn-all").classList.toggle("active", mode === "all");
+  document.getElementById("btn-wrong").classList.toggle("active", mode === "wrong");
+  QUIZ_DATA.questions.forEach(item => {
+    const card = document.getElementById(`card-${item.no}`);
+    if (mode === "wrong") {
+      card.classList.toggle("hidden", !card.classList.contains("wrong"));
+    } else {
+      card.classList.remove("hidden");
+    }
+  });
+}
+
+function resetQuiz() {
+  document.getElementById("summary").style.display = "none";
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+renderQuiz();
+</script>
+</body>
+</html>
